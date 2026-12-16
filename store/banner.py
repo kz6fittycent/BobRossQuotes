@@ -36,7 +36,7 @@ im.paste(icon, (140, 118), icon)
 d.text((318, 218), "Bob Ross", font=sans(96, "Bold"), fill=(244, 235, 221), anchor="ls")
 d.text((322, 262), "quotes", font=sans(46, "Medium"), fill=(126, 178, 214), anchor="ls")
 d.text((146, 370), "Happy little thoughts, in your terminal.", font=sans(50, "Medium"), fill=(244, 235, 221), anchor="ls")
-d.text((146, 445), "73 quotes from The Joy of Painting.", font=sans(44, "Regular"), fill=(214, 186, 150), anchor="ls")
+d.text((146, 445), "Quotes from The Joy of Painting.", font=sans(44, "Regular"), fill=(214, 186, 150), anchor="ls")
 d.text((148, 560), "snap install bobrossquotes", font=mono(42), fill=(126, 178, 214), anchor="ls")
 
 # terminal window

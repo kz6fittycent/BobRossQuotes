@@ -2,7 +2,7 @@
 
 # BobRossQuotes
 
-A collection of quotes from Bob Ross: run it and get one of 73 quotes from The Joy of Painting in a speech bubble, with Bob in ASCII art.
+A collection of quotes from Bob Ross: run it and get a quote from The Joy of Painting in a speech bubble, with Bob in ASCII art.
 
 ![bobrossquotes in a terminal](store/screenshots/3-little-weird.png)
 
