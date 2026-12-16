@@ -52,8 +52,6 @@ jobs:
             runner: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0  # the snap version comes from the newest tag
       - uses: canonical/setup-lxd@v1
       - name: Build snap
         id: build

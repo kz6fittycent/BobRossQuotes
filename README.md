@@ -27,7 +27,7 @@ Quotes live one per line in `libbobross/data/quotes`.
 
 ## Releases
 
-`.github/workflows/snap.yml` spell-checks, builds all five architectures, scans and reviews the snap on every pull request. On a push to `master`, every Monday and on a manual run it also uploads straight to `latest/stable`. The snap version is the newest git tag, so tag a release (`git tag -a v1.3`) and push the tag with the commit.
+`.github/workflows/snap.yml` spell-checks, builds all five architectures, scans and reviews the snap on every pull request. On a push to `master`, every Monday and on a manual run it also uploads straight to `latest/stable`. The snap version comes from `version=` in `setup.py`: bump it there and push. No tag or GitHub release is needed.
 
 ## Store assets
 

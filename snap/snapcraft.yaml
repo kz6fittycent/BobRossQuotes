@@ -51,9 +51,7 @@ parts:
     source: .
     plugin: python
 
-    build-packages: [git]
     override-pull: |
       craftctl default
-      # version = newest tag of the checked-out repo (v1.2 -> 1.2)
-      git config --global --add safe.directory "$CRAFT_PROJECT_DIR"
-      craftctl set version="$(git -C "$CRAFT_PROJECT_DIR" describe --tags --abbrev=0 | sed 's/^v//')"
+      # version = version="..." in setup.py (no tag or release needed)
+      craftctl set version="$(sed -n 's/.*version="\([^"]*\)".*/\1/p' setup.py)"
