@@ -4,7 +4,7 @@ from setuptools import setup
 
 setup(
     name="bobross",
-    version="1.1",
+    version="1.2",
     description="A collection of quotes from Bob Ross",
     long_description=open("README.md").read(),
     license="MIT",
