@@ -1,0 +1,125 @@
+name: 🧪 Snap
+
+# One workflow for everything (replaces spellcheck.yml, test-snap-can-build.yml
+# and periodic_builds.yml):
+#   - pull requests: spell check, build all 5 arches, scan, review
+#   - push to master, Monday 06:00 UTC (security rebuild), manual run:
+#     the same, then upload every arch straight to latest/stable
+# Publishing needs the SNAPCRAFT_STORE_CREDENTIALS secret
+# (bash ~/git/setup-snap-secrets.sh BobRossQuotes); without it the upload is skipped.
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - 'store/**'
+      - '**.md'
+  pull_request:
+    branches: [master]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: snap-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  typos:
+    name: Spell check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: crate-ci/typos@v1.22.1
+
+  build:
+    name: Build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+          # Pure Python: these build on amd64 (build-on in snap/snapcraft.yaml)
+          - arch: armhf
+            runner: ubuntu-24.04
+          - arch: ppc64el
+            runner: ubuntu-24.04
+          - arch: s390x
+            runner: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # the snap version comes from the newest tag
+      - uses: canonical/setup-lxd@v1
+      - name: Build snap
+        id: build
+        env:
+          SNAPCRAFT_BUILD_INFO: 1
+        run: |
+          sudo snap install snapcraft --classic
+          snapcraft pack --platform ${{ matrix.arch }}
+          echo "snap=$(ls *.snap)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: snap-${{ matrix.arch }}
+          path: ${{ steps.build.outputs.snap }}
+
+  check:
+    name: Scan and review
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: snap-amd64
+      - name: Unpack snap
+        id: unpack
+        run: |
+          echo "snap=$(ls *.snap)" >> "$GITHUB_OUTPUT"
+          sudo unsquashfs -q -d snap-root *.snap
+      - uses: anchore/scan-action@v7
+        id: scan
+        with:
+          path: snap-root
+          severity-cutoff: critical
+          fail-build: true
+          output-format: sarif
+      - uses: github/codeql-action/upload-sarif@v4
+        if: ${{ always() && github.event_name != 'pull_request' && steps.scan.outputs.sarif != '' }}
+        with:
+          sarif_file: ${{ steps.scan.outputs.sarif }}
+      - uses: diddlesnaps/snapcraft-review-action@v1
+        with:
+          snap: ${{ steps.unpack.outputs.snap }}
+          isClassic: 'false'
+
+  publish:
+    name: Publish (${{ matrix.arch }})
+    needs: [typos, build, check]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64, armhf, ppc64el, s390x]
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: snap-${{ matrix.arch }}
+      - name: Upload to latest/stable
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: |
+          if [ -z "$SNAPCRAFT_STORE_CREDENTIALS" ]; then
+            echo "::warning::SNAPCRAFT_STORE_CREDENTIALS is not set; skipping the upload"
+            exit 0
+          fi
+          sudo snap install snapcraft --classic
+          snapcraft upload "$(ls *.snap)" --release=latest/stable

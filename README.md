@@ -1,4 +1,4 @@
-[![bobrossquotes](https://snapcraft.io/bobrossquotes/badge.svg)](https://snapcraft.io/bobrossquotes)[![🧪 Snap Builds](https://github.com/kz6fittycent/bobrossquotes/workflows/%F0%9F%A7%AA%20Snap%20Builds/badge.svg)](https://github.com/kz6fittycent/bobrossquotes/actions?query=workflow:"🧪+Snap+Builds")[![Periodic Builds and Scans](https://github.com/kz6fittycent/bobrossquotes/actions/workflows/periodic_builds.yml/badge.svg)](https://github.com/kz6fittycent/bobrossquotes/actions/workflows/periodic_builds.yml)[![spell checking](https://github.com/kz6fittycent/BobRossQuotes/actions/workflows/spellcheck.yml/badge.svg?branch=master)](https://github.com/kz6fittycent/BobRossQuotes/actions/workflows/spellcheck.yml)
+[![bobrossquotes](https://snapcraft.io/bobrossquotes/badge.svg)](https://snapcraft.io/bobrossquotes) [![🧪 Snap](https://github.com/kz6fittycent/BobRossQuotes/actions/workflows/snap.yml/badge.svg)](https://github.com/kz6fittycent/BobRossQuotes/actions/workflows/snap.yml)
 
 # BobRossQuotes
 
@@ -24,6 +24,10 @@ If installed via `pip`: `bobross`
 ## Adding quotes
 
 Quotes live one per line in `libbobross/data/quotes`.
+
+## Releases
+
+`.github/workflows/snap.yml` spell-checks, builds all five architectures, scans and reviews the snap on every pull request. On a push to `master`, every Monday and on a manual run it also uploads straight to `latest/stable`. The snap version is the newest git tag, so tag a release (`git tag -a v1.3`) and push the tag with the commit.
 
 ## Store assets
 
